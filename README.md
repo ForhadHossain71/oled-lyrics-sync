@@ -118,7 +118,6 @@ oled-lyrics-sync/
 ## Credits
 
 - Developed by **Forhad**
-- Inspired by *Day 6: Lyrics Display in OLED* from [mi-robo/Mi-Robo-Projects](https://github.com/mi-robo/Mi-Robo-Projects)
 - Uses the [Adafruit SSD1306](https://github.com/adafruit/Adafruit_SSD1306) and [Adafruit GFX](https://github.com/adafruit/Adafruit-GFX-Library) libraries
 
 ## License
