@@ -30,7 +30,7 @@ jobs:
 
       - name: Package
         run: |
-          NAME="oled-lyrics-sync-${GITHUB_REF_NAME}"
+          NAME="oled-lyrics-sync"
           mkdir -p "dist/$NAME/firmware"
           cp -r OledLyricsSync tools wokwi docs README.md LICENSE CHANGELOG.md "dist/$NAME/"
           cp build/OledLyricsSync/OledLyricsSync.ino.hex "dist/$NAME/firmware/OledLyricsSync-uno.hex"
