@@ -1,0 +1,43 @@
+name: Release
+
+# Push a tag like v1.0.0 to build the firmware and publish a GitHub Release
+# with a ready-to-use zip attached.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: arduino/setup-arduino-cli@v2
+
+      - name: Install core and libraries
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install arduino:avr
+          arduino-cli lib install "Adafruit SSD1306" "Adafruit GFX Library"
+
+      - name: Compile
+        run: |
+          arduino-cli compile --fqbn arduino:avr:uno --output-dir build/OledLyricsSync OledLyricsSync
+          arduino-cli compile --fqbn arduino:avr:uno --output-dir build/TapTimer tools/TapTimer
+
+      - name: Package
+        run: |
+          NAME="oled-lyrics-sync-${GITHUB_REF_NAME}"
+          mkdir -p "dist/$NAME/firmware"
+          cp -r OledLyricsSync tools wokwi docs README.md LICENSE CHANGELOG.md "dist/$NAME/"
+          cp build/OledLyricsSync/OledLyricsSync.ino.hex "dist/$NAME/firmware/OledLyricsSync-uno.hex"
+          cp build/TapTimer/TapTimer.ino.hex           "dist/$NAME/firmware/TapTimer-uno.hex"
+          cd dist && zip -r "$NAME.zip" "$NAME"
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          generate_release_notes: true

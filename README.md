@@ -5,14 +5,30 @@
 **A mini offline karaoke display for Arduino.**
 It shows timed lyric lines on a 0.96" OLED, in sync with a song playing on your phone or laptop.
 
+[![Compile](https://github.com/ForhadHossain71/oled-lyrics-sync/actions/workflows/compile.yml/badge.svg)](https://github.com/ForhadHossain71/oled-lyrics-sync/actions/workflows/compile.yml)
+[![Release](https://img.shields.io/github/v/release/ForhadHossain71/oled-lyrics-sync)](https://github.com/ForhadHossain71/oled-lyrics-sync/releases/latest)
 ![Platform](https://img.shields.io/badge/platform-Arduino%20Uno-00979D?logo=arduino&logoColor=white)
 ![Display](https://img.shields.io/badge/display-SSD1306%20128x64-informational)
-![Language](https://img.shields.io/badge/language-C%2B%2B-blue?logo=cplusplus)
-![License](https://img.shields.io/badge/license-MIT-green)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+<img src="docs/images/demo.gif" alt="OLED preview: Ready, countdown, then lyric lines" width="420">
 
 </div>
 
 ---
+
+## 📑 Contents
+
+- [Features](#-features)
+- [Hardware](#-hardware)
+- [Circuit](#-circuit)
+- [Quick start](#-quick-start)
+- [Using it](#-using-it)
+- [Adding your own song](#-adding-your-own-song)
+- [Configuration](#️-configuration)
+- [How it works](#-how-it-works)
+- [Project structure](#-project-structure)
+- [Troubleshooting](#️-troubleshooting)
 
 ## ✨ Features
 
@@ -25,7 +41,8 @@ It shows timed lyric lines on a 0.96" OLED, in sync with a song playing on your 
 - **One-number sync offset** (`SYNC_OFFSET_MS`) to shift the whole song earlier or later
 - **TapTimer tool** that records timestamps for a new song in a few minutes
 - **Wokwi files** so you can try it in a browser without hardware
-- **GitHub Actions CI** that compiles every sketch on each push
+
+<p align="center"><img src="docs/images/screens.png" alt="Ready screen, countdown and a word-wrapped line" width="820"></p>
 
 ## 🧰 Hardware
 
@@ -35,31 +52,23 @@ It shows timed lyric lines on a 0.96" OLED, in sync with a song playing on your 
 | 0.96" OLED, SSD1306, 128x64, I2C | 1 |
 | Jumper wires (+ breadboard, optional) | 4 |
 
-## 🔌 Wiring
+## 🔌 Circuit
 
-| OLED pin | Arduino Uno |
-|---|---|
-| GND | GND |
-| VCC / VDD | 5V |
-| SCL | A5 |
-| SDA | A4 |
+<p align="center"><img src="docs/images/circuit.png" alt="Wiring diagram: OLED GND to GND, VCC to 5V, SCL to A5, SDA to A4" width="820"></p>
 
-```
-  OLED SSD1306            Arduino Uno
-  ┌───────────┐          ┌───────────┐
-  │       GND ├──────────┤ GND       │
-  │       VCC ├──────────┤ 5V        │
-  │       SCL ├──────────┤ A5        │
-  │       SDA ├──────────┤ A4        │
-  └───────────┘          └───────────┘
-```
+| OLED pin | Arduino Uno | Wire |
+|---|---|---|
+| GND | GND | ⚫ black |
+| VCC / VDD | 5V | 🔴 red |
+| SCL | A5 | 🟡 yellow |
+| SDA | A4 | 🔵 blue |
 
 > The I2C address is `0x3C` on most modules. If the screen stays blank, set
-> `OLED_ADDRESS` to `0x3D`.
+> `OLED_ADDRESS` to `0x3D`. On an Arduino Nano the pins are the same (A4/A5).
 
-## 🚀 Getting started
+## 🚀 Quick start
 
-### Arduino IDE
+### Option A: Arduino IDE
 
 1. Install the libraries from **Tools → Manage Libraries…**:
    - `Adafruit SSD1306`
@@ -67,7 +76,7 @@ It shows timed lyric lines on a 0.96" OLED, in sync with a song playing on your 
 2. Open `OledLyricsSync/OledLyricsSync.ino`.
 3. Select **Board → Arduino Uno** and your port, then **Upload**.
 
-### arduino-cli
+### Option B: arduino-cli
 
 ```bash
 arduino-cli core install arduino:avr
@@ -76,7 +85,20 @@ arduino-cli compile --fqbn arduino:avr:uno OledLyricsSync
 arduino-cli upload  --fqbn arduino:avr:uno -p /dev/ttyUSB0 OledLyricsSync
 ```
 
-### Try it in Wokwi (no hardware)
+### Option C: ready-made firmware from a release
+
+Download the zip from [**Releases**](https://github.com/ForhadHossain71/oled-lyrics-sync/releases/latest).
+It contains the source code and precompiled `.hex` files in `firmware/`:
+
+```bash
+avrdude -p atmega328p -c arduino -P /dev/ttyUSB0 -b 115200 \
+        -U flash:w:firmware/OledLyricsSync-uno.hex:i
+```
+
+> The precompiled firmware shows the placeholder lines. For your own song, edit
+> `lyrics.h` and upload with option A or B.
+
+### Option D: try it in Wokwi (no hardware)
 
 1. Create a new **Arduino Uno** project on [wokwi.com](https://wokwi.com).
 2. Replace `diagram.json` with [`wokwi/diagram.json`](wokwi/diagram.json).
@@ -140,6 +162,27 @@ All settings are at the top of `OledLyricsSync.ino`:
 | `CENTER_TEXT` | `true` | `false` = top-left text |
 | `DEBUG_SERIAL` | `false` | Print each line's real vs planned time at 115200 baud |
 
+## 🧠 How it works
+
+```mermaid
+flowchart LR
+    A[Power on] --> B[Ready screen<br/>2 s]
+    B --> C[Countdown<br/>3 · 2 · 1]
+    C --> D[songStart = millis]
+    D --> E{elapsed ≥ next<br/>line time?}
+    E -- no --> E
+    E -- yes --> F[Word-wrap + centre<br/>draw the line]
+    F --> G{more lines?}
+    G -- yes --> E
+    G -- no --> H[Last line stays<br/>on screen]
+```
+
+The sketch never waits inside `loop()`. It only compares the elapsed time with the next
+line's timestamp, so the timing stays accurate for the whole song.
+
+**Resource use on an Arduino Uno:** about 17 KB of flash (53%) and 608 bytes of
+static RAM (30%), plus the 1 KB display buffer the SSD1306 library allocates at start-up.
+
 ## 📁 Project structure
 
 ```
@@ -153,23 +196,14 @@ oled-lyrics-sync/
 ├── wokwi/
 │   ├── diagram.json         # circuit for the Wokwi simulator
 │   └── libraries.txt
+├── docs/images/             # circuit diagram and OLED previews
 ├── .github/workflows/
-│   └── compile.yml          # CI: compiles both sketches for the Uno
+│   ├── compile.yml          # CI: compiles both sketches on every push
+│   └── release.yml          # builds firmware + zip on every v* tag
+├── CHANGELOG.md
 ├── LICENSE
 └── README.md
 ```
-
-## 🧠 How it works
-
-```
-setup():  init OLED → "Ready" → 3-2-1 countdown → songStart = millis()
-loop():   elapsed = millis() − songStart
-          if elapsed ≥ LYRICS[current].time → draw the line → current++
-```
-
-The sketch never waits inside `loop()`. It only compares the elapsed time with the next
-line's timestamp, so the timing stays accurate for the whole song. Each line is
-word-wrapped to fit the chosen text size and then centred on the 128×64 screen.
 
 ## 🛠️ Troubleshooting
 
@@ -179,6 +213,7 @@ word-wrapped to fit the chosen text size and then centred on the 128×64 screen.
 | Lyrics are a little early or late | Change `SYNC_OFFSET_MS` (e.g. `150` or `-200`) |
 | A line is cut off | Shorten it, or use a smaller text size |
 | `Adafruit_SSD1306.h: No such file` | Install the two libraries listed above |
+| Upload fails | Check the board/port, and close the Serial Monitor while uploading |
 
 ## 🗺️ Roadmap
 
