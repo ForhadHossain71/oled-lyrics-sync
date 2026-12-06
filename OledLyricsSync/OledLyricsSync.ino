@@ -14,28 +14,26 @@ struct LyricLine {
   int size;
 };
 
-// {time in ms after the countdown, "text", text size}
-// Put your own lyric lines in place of "Line 01", "Line 02", ...
 LyricLine lyrics[] = {
 
-  {0,      "Line 01",                           2},
-  {4770,   "Line 02",                           2},
-  {10740,  "Line 03",                           2},
-  {14110,  "Line 04",                           2},
-  {16780,  "Line 05",                           2},
-  {21370,  "Line 06",                           2},
-  {27220,  "Line 07",                           2},
-  {30180,  "Line 08",                           2},
-  {36130,  "Line 09",                           2},
-  {40770,  "Line 10",                           2},
-  {46720,  "Line 11",                           2},
-  {52650,  "Line 12",                           2},
-  {57960,  "Line 13",                           2},
-  {60440,  "Line 14",                           2},
-  {62560,  "Line 15",                           2},
-  {66330,  "Line 16",                           2},
-  {69120,  "Line 17",                           2},
-  {80780,  "Dev By    Forhad",                  2}
+  {0,      "You look  into my   eyes",          2},
+  {4770,   "You can't recognize my face",       2},
+  {10740,  "You're in my world  now",           2},
+  {14110,  "You can   stay",                    2},
+  {16780,  "You can   stay",                    2},
+  {21370,  "But you   belong to me",            2},
+  {27220,  "You belong to me",                  2},
+  {30180,  "If it     hurts to  breathe",       2},
+  {36130,  "Open the  window",                  2},
+  {40770,  "Oh, your  mind wants to leave",     2},
+  {46720,  "But you   can't go",                2},
+  {52650,  "This is   a happy   house",         2},
+  {57960,  "We are    happy here",              2},
+  {60440,  "In a happy house",                  2},
+  {62560,  "Oh this is fun, fun, fun fun",    2},
+  {66330,  "Fun, fun  fun fun",                2},
+  {69120,  "Fun, fun  fun fun",          2},
+  {80780,  "Dev By    Forhad ", 2}
 };
 
 int totalLines = 18;
@@ -117,3 +115,6 @@ void runCountdown() {
   oled.clearDisplay();
   oled.display();
 }
+
+
+eta amar banano now amar git e professional and superb ekta repo create koro etar upor and amar ino code thakbe
