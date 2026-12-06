@@ -1,10 +1,18 @@
 name: Release
 
-# Push a tag like v1.0.0 to build the firmware and publish a GitHub Release
-# with a ready-to-use zip attached.
+# Builds the firmware and publishes a GitHub Release with oled-lyrics-sync.zip.
+# Start it either way:
+#   - Actions tab -> Release -> "Run workflow" (enter a version like v1.0.0), or
+#   - push a tag:  git tag v1.1.0 && git push origin v1.1.0
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (tag), e.g. v1.0.0'
+        required: true
+        default: 'v1.0.0'
 
 permissions:
   contents: write
@@ -12,6 +20,8 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}
     steps:
       - uses: actions/checkout@v5
 
@@ -39,5 +49,17 @@ jobs:
 
       - uses: softprops/action-gh-release@v2
         with:
-          files: dist/*.zip
+          tag_name: ${{ env.TAG }}
+          name: ${{ env.TAG }}
+          target_commitish: ${{ github.sha }}
+          files: dist/oled-lyrics-sync.zip
           generate_release_notes: true
+          body: |
+            ### Download
+            **oled-lyrics-sync.zip** (below) contains:
+            - `OledLyricsSync/`: main Arduino sketch + `lyrics.h`
+            - `tools/TapTimer/`: tool for recording lyric timestamps
+            - `firmware/`: precompiled `.hex` files for Arduino Uno
+            - `wokwi/`, `docs/`: simulation files, circuit diagram and previews
+
+            See the [README](https://github.com/${{ github.repository }}#readme) for wiring and setup.
