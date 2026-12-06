@@ -1,5 +1,5 @@
 /*
- * TapTimer — record lyric timestamps for OLED Lyrics Sync.
+ * TapTimer: record lyric timestamps for OLED Lyrics Sync.
  *
  * How to use:
  *   1. Upload this sketch (the OLED can stay connected; it is not used).
@@ -8,8 +8,8 @@
  *   4. Start the song when the countdown says GO.
  *   5. Press Enter every time a new lyric line starts.
  *
- * Every Enter prints a ready-to-paste line for lyrics.h, for example:
- *   {  4770, 2, "Lyric line 02" },
+ * Every Enter prints a ready-to-paste line for the lyrics[] array, for example:
+ *   {4770,   "Line 02", 2},
  *
  * Author : Forhad
  * License: MIT
@@ -52,8 +52,10 @@ void loop() {
   const uint32_t t = millis() - startMs;
   lineCount++;
 
+  char num[12];
+  snprintf(num, sizeof(num), "%lu,", (unsigned long)t);
+
   char buf[48];
-  snprintf(buf, sizeof(buf), "  { %5lu, 2, \"Lyric line %02u\" },",
-           (unsigned long)t, lineCount);
+  snprintf(buf, sizeof(buf), "  {%-8s \"Line %02u\", 2},", num, lineCount);
   Serial.println(buf);
 }

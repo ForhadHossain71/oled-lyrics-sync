@@ -14,232 +14,113 @@ It shows timed lyric lines on a 0.96" OLED, in sync with a song playing on your 
 
 ### [⬇️ Download oled-lyrics-sync.zip](https://github.com/ForhadHossain71/oled-lyrics-sync/releases/latest/download/oled-lyrics-sync.zip)
 
-Source code + ready-to-flash firmware · [All releases](https://github.com/ForhadHossain71/oled-lyrics-sync/releases)
-
 </div>
 
 ---
 
-## 📑 Contents
+## What it does
 
-- [Download](#-download)
-- [Features](#-features)
-- [Hardware](#-hardware)
-- [Circuit](#-circuit)
-- [Quick start](#-quick-start)
-- [Using it](#-using-it)
-- [Adding your own song](#-adding-your-own-song)
-- [Configuration](#️-configuration)
-- [How it works](#-how-it-works)
-- [Project structure](#-project-structure)
-- [Troubleshooting](#️-troubleshooting)
+1. Shows **Ready** for 2 seconds
+2. Counts down **3 → 2 → 1**. Press play on the song when **1** disappears.
+3. Shows each lyric line at its exact time, using `millis()` (no `delay()` while lyrics run)
+4. Ends with a **Dev By Forhad** screen
 
-## ⬇️ Download
+Everything is in **one file**: [`OledLyricsSync/OledLyricsSync.ino`](OledLyricsSync/OledLyricsSync.ino).
 
-**[oled-lyrics-sync.zip](https://github.com/ForhadHossain71/oled-lyrics-sync/releases/latest/download/oled-lyrics-sync.zip)**, from the [latest release](https://github.com/ForhadHossain71/oled-lyrics-sync/releases/latest).
+<p align="center"><img src="docs/images/screens.png" alt="Ready screen, countdown and a lyric line" width="820"></p>
 
-| Folder in the zip | What it is |
-|---|---|
-| `OledLyricsSync/` | Main Arduino sketch + `lyrics.h` |
-| `firmware/` | Precompiled `.hex` files for Arduino Uno |
-| `tools/TapTimer/` | Tool for recording lyric timestamps |
-| `wokwi/`, `docs/` | Simulation files, circuit diagram and previews |
-
-## ✨ Features
-
-- **"Ready" screen and 3-2-1 countdown** so you know exactly when to press play
-- **Non-blocking timing** with `millis()`: no `delay()` while lyrics run
-- **Automatic word wrap**: write lines normally, with no manual space padding
-- **Centred text** horizontally and vertically (or top-left, one setting)
-- **Per-line text size** (1, 2 or 3) for short punchy words or long lines
-- **Lyrics stored in flash (`PROGMEM`)**, so they don't use the Uno's 2 KB of RAM
-- **One-number sync offset** (`SYNC_OFFSET_MS`) to shift the whole song earlier or later
-- **TapTimer tool** that records timestamps for a new song in a few minutes
-- **Wokwi files** so you can try it in a browser without hardware
-
-<p align="center"><img src="docs/images/screens.png" alt="Ready screen, countdown and a word-wrapped line" width="820"></p>
-
-## 🧰 Hardware
+## Hardware
 
 | Part | Qty |
 |---|---|
-| Arduino Uno (or Nano / any ATmega328P board) | 1 |
+| Arduino Uno | 1 |
 | 0.96" OLED, SSD1306, 128x64, I2C | 1 |
-| Jumper wires (+ breadboard, optional) | 4 |
+| Jumper wires | 4 |
 
-## 🔌 Circuit
+## Circuit
 
 <p align="center"><img src="docs/images/circuit.png" alt="Wiring diagram: OLED GND to GND, VCC to 5V, SCL to A5, SDA to A4" width="820"></p>
 
-| OLED pin | Arduino Uno | Wire |
-|---|---|---|
-| GND | GND | ⚫ black |
-| VCC / VDD | 5V | 🔴 red |
-| SCL | A5 | 🟡 yellow |
-| SDA | A4 | 🔵 blue |
+| OLED pin | Arduino Uno |
+|---|---|
+| GND | GND |
+| VCC | 5V |
+| SCL | A5 |
+| SDA | A4 |
 
-> The I2C address is `0x3C` on most modules. If the screen stays blank, set
-> `OLED_ADDRESS` to `0x3D`. On an Arduino Nano the pins are the same (A4/A5).
+## Upload
 
-## 🚀 Quick start
-
-### Option A: Arduino IDE
-
-1. Install the libraries from **Tools → Manage Libraries…**:
+1. In the Arduino IDE, open **Tools → Manage Libraries…** and install:
    - `Adafruit SSD1306`
-   - `Adafruit GFX Library` (offered automatically as a dependency)
+   - `Adafruit GFX Library`
 2. Open `OledLyricsSync/OledLyricsSync.ino`.
-3. Select **Board → Arduino Uno** and your port, then **Upload**.
+3. Select **Board → Arduino Uno** and your port, then click **Upload**.
 
-### Option B: arduino-cli
-
-```bash
-arduino-cli core install arduino:avr
-arduino-cli lib install "Adafruit SSD1306" "Adafruit GFX Library"
-arduino-cli compile --fqbn arduino:avr:uno OledLyricsSync
-arduino-cli upload  --fqbn arduino:avr:uno -p /dev/ttyUSB0 OledLyricsSync
-```
-
-### Option C: ready-made firmware from a release
-
-Download [**oled-lyrics-sync.zip**](https://github.com/ForhadHossain71/oled-lyrics-sync/releases/latest/download/oled-lyrics-sync.zip) from the latest release.
-It contains the source code and precompiled `.hex` files in `firmware/`:
+**No IDE?** The [release zip](https://github.com/ForhadHossain71/oled-lyrics-sync/releases/latest/download/oled-lyrics-sync.zip)
+has a ready-made `firmware/OledLyricsSync-uno.hex`:
 
 ```bash
-avrdude -p atmega328p -c arduino -P /dev/ttyUSB0 -b 115200 \
-        -U flash:w:firmware/OledLyricsSync-uno.hex:i
+avrdude -p atmega328p -c arduino -P /dev/ttyUSB0 -b 115200 -U flash:w:firmware/OledLyricsSync-uno.hex:i
 ```
 
-> The precompiled firmware shows the placeholder lines. For your own song, edit
-> `lyrics.h` and upload with option A or B.
+**No hardware?** Create an Arduino Uno project on [wokwi.com](https://wokwi.com), paste in
+[`wokwi/diagram.json`](wokwi/diagram.json) and the `.ino` file, and press ▶.
 
-### Option D: try it in Wokwi (no hardware)
+## Add your song
 
-1. Create a new **Arduino Uno** project on [wokwi.com](https://wokwi.com).
-2. Replace `diagram.json` with [`wokwi/diagram.json`](wokwi/diagram.json).
-3. Add `libraries.txt` from [`wokwi/libraries.txt`](wokwi/libraries.txt).
-4. Paste in `OledLyricsSync.ino`, add a new file `lyrics.h`, and press ▶.
-
-## 🎤 Using it
-
-1. Cue the song on your phone or laptop.
-2. Reset or power the Arduino. It shows **Ready**, then **3 → 2 → 1**.
-3. Press play the moment **1** disappears.
-4. The lyrics appear in time with the song. The last line stays on screen.
-
-## 📝 Adding your own song
-
-All song data lives in [`OledLyricsSync/lyrics.h`](OledLyricsSync/lyrics.h):
+Edit the `lyrics[]` array in the `.ino` file:
 
 ```cpp
-const LyricLine LYRICS[] PROGMEM = {
-  //  time ms  size  text
-  {      0,    2,   "Lyric line 01" },
-  {   4770,    2,   "Lyric line 02" },
-  // ...
-  {  69120,    2,   "Lyric line 17" },
+LyricLine lyrics[] = {
+  // {time in ms, "text", text size}
+  {0,      "Line 01",            2},
+  {4770,   "Line 02",            2},
+  ...
+  {80780,  "Dev By    Forhad",   2}
 };
+
+int totalLines = 18;   // must match the number of lines above
 ```
 
-| Field | Meaning |
-|---|---|
-| `time` | Milliseconds after the countdown ends. Keep entries in increasing order. |
-| `size` | `1` = 21 chars × 8 rows, `2` = 10 chars × 4 rows, `3` = 7 chars × 2 rows |
-| `text` | Up to 40 characters. Word-wrapped automatically. |
+- **time**: milliseconds after the countdown ends
+- **text size 2**: 10 characters per row, 4 rows. Add spaces to push a word onto the next row,
+  e.g. `"Dev By    Forhad"` shows `Dev By` on row 1 and `Forhad` on row 2.
+- **totalLines**: update it whenever you add or remove lines
 
-The number of lines is counted automatically, so there is no `totalLines` to keep in sync.
+**Getting the times:** upload [`tools/TapTimer/TapTimer.ino`](tools/TapTimer/TapTimer.ino), open the
+Serial Monitor (115200 baud), press Enter to start, then press Enter at every new line of the song.
+It prints the time of each press.
 
-> **Why placeholders?** Song lyrics are usually copyrighted, so this public
-> repo ships with placeholder lines and the real timestamps. Put the real
-> lines into your local `lyrics.h`.
-
-### Recording timestamps with TapTimer
-
-1. Upload [`tools/TapTimer/TapTimer.ino`](tools/TapTimer/TapTimer.ino).
-2. Open the Serial Monitor at **115200 baud**, line ending **Newline**.
-3. Press **Enter** to start the countdown, then start the song on **GO**.
-4. Press **Enter** each time a new line begins. Every press prints a ready-to-paste row:
-   ```
-   {  4770, 2, "Lyric line 02" },
-   ```
-5. Paste the rows into `lyrics.h` and replace the text.
-
-## ⚙️ Configuration
-
-All settings are at the top of `OledLyricsSync.ino`:
-
-| Constant | Default | Purpose |
-|---|---|---|
-| `OLED_ADDRESS` | `0x3C` | I2C address of the display |
-| `READY_SCREEN_MS` | `2000` | How long "Ready" is shown |
-| `COUNTDOWN_STEP_MS` | `1000` | Time per countdown number |
-| `SYNC_OFFSET_MS` | `0` | Shift all lyrics: `+` = later, `−` = earlier |
-| `CENTER_TEXT` | `true` | `false` = top-left text |
-| `DEBUG_SERIAL` | `false` | Print each line's real vs planned time at 115200 baud |
-
-## 🧠 How it works
-
-```mermaid
-flowchart LR
-    A[Power on] --> B[Ready screen<br/>2 s]
-    B --> C[Countdown<br/>3 · 2 · 1]
-    C --> D[songStart = millis]
-    D --> E{elapsed ≥ next<br/>line time?}
-    E -- no --> E
-    E -- yes --> F[Word-wrap + centre<br/>draw the line]
-    F --> G{more lines?}
-    G -- yes --> E
-    G -- no --> H[Last line stays<br/>on screen]
-```
-
-The sketch never waits inside `loop()`. It only compares the elapsed time with the next
-line's timestamp, so the timing stays accurate for the whole song.
-
-**Resource use on an Arduino Uno:** about 17 KB of flash (53%) and 608 bytes of
-static RAM (30%), plus the 1 KB display buffer the SSD1306 library allocates at start-up.
-
-## 📁 Project structure
+## Files
 
 ```
 oled-lyrics-sync/
 ├── OledLyricsSync/
-│   ├── OledLyricsSync.ino   # main sketch: screens, timing, word wrap
-│   └── lyrics.h             # song timeline (edit this for a new song)
-├── tools/
-│   └── TapTimer/
-│       └── TapTimer.ino     # records timestamps over Serial
-├── wokwi/
-│   ├── diagram.json         # circuit for the Wokwi simulator
-│   └── libraries.txt
-├── docs/images/             # circuit diagram and OLED previews
+│   └── OledLyricsSync.ino   # the sketch
+├── tools/TapTimer/
+│   └── TapTimer.ino         # helper for recording line times
+├── wokwi/                   # Wokwi simulator circuit
+├── docs/images/             # circuit diagram and previews
 ├── CHANGELOG.md
 ├── LICENSE
 └── README.md
 ```
 
-## 🛠️ Troubleshooting
+## Troubleshooting
 
 | Problem | Fix |
 |---|---|
-| Screen stays blank | Check the wiring, then try `OLED_ADDRESS 0x3D` |
-| Lyrics are a little early or late | Change `SYNC_OFFSET_MS` (e.g. `150` or `-200`) |
-| A line is cut off | Shorten it, or use a smaller text size |
-| `Adafruit_SSD1306.h: No such file` | Install the two libraries listed above |
-| Upload fails | Check the board/port, and close the Serial Monitor while uploading |
+| Screen stays blank | Check the wiring; some modules use address `0x3D` instead of `0x3C` |
+| Lyrics early or late | Press play exactly when **1** disappears, or adjust the times |
+| Last lines never show | `totalLines` is smaller than the number of lines |
+| `Adafruit_SSD1306.h: No such file` | Install the two libraries above |
 
-## 🗺️ Roadmap
+## Credits
 
-- [ ] Start the song from the Arduino (DFPlayer Mini + SD card) to remove reaction-time lag
-- [ ] Button to restart or pause the song
-- [ ] Scrolling for lines longer than the screen
-- [ ] Beat-synced animations between lines
-
-## 🙏 Credits
-
-- Built by **Forhad**
+- Developed by **Forhad**
 - Inspired by *Day 6: Lyrics Display in OLED* from [mi-robo/Mi-Robo-Projects](https://github.com/mi-robo/Mi-Robo-Projects)
 - Uses the [Adafruit SSD1306](https://github.com/adafruit/Adafruit_SSD1306) and [Adafruit GFX](https://github.com/adafruit/Adafruit-GFX-Library) libraries
 
-## 📄 License
+## License
 
-Released under the [MIT License](LICENSE).
+[MIT](LICENSE)
