@@ -56,13 +56,6 @@ Everything is in **one file**: [`OledLyricsSync/OledLyricsSync.ino`](OledLyricsS
 2. Open `OledLyricsSync/OledLyricsSync.ino`.
 3. Select **Board → Arduino Uno** and your port, then click **Upload**.
 
-**No IDE?** The [release zip](https://github.com/ForhadHossain71/oled-lyrics-sync/releases/latest/download/oled-lyrics-sync.zip)
-has a ready-made `firmware/OledLyricsSync-uno.hex`:
-
-```bash
-avrdude -p atmega328p -c arduino -P /dev/ttyUSB0 -b 115200 -U flash:w:firmware/OledLyricsSync-uno.hex:i
-```
-
 **No hardware?** Create an Arduino Uno project on [wokwi.com](https://wokwi.com), paste in
 [`wokwi/diagram.json`](wokwi/diagram.json) and the `.ino` file, and press ▶.
 
