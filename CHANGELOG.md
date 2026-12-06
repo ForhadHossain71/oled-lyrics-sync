@@ -10,6 +10,9 @@ project uses [Semantic Versioning](https://semver.org/).
 - Author credit is now Forhad only (code, README, license, Wokwi file)
 - README: direct download link for `oled-lyrics-sync.zip`
 
+### Removed
+- GitHub Actions workflows (compile check and automatic release)
+
 ## [1.0.0] - 2026-12-06
 
 ### Added

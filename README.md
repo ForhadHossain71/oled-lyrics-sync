@@ -5,7 +5,6 @@
 **A mini offline karaoke display for Arduino.**
 It shows timed lyric lines on a 0.96" OLED, in sync with a song playing on your phone or laptop.
 
-[![Compile](https://github.com/ForhadHossain71/oled-lyrics-sync/actions/workflows/compile.yml/badge.svg)](https://github.com/ForhadHossain71/oled-lyrics-sync/actions/workflows/compile.yml)
 [![Release](https://img.shields.io/github/v/release/ForhadHossain71/oled-lyrics-sync)](https://github.com/ForhadHossain71/oled-lyrics-sync/releases/latest)
 ![Platform](https://img.shields.io/badge/platform-Arduino%20Uno-00979D?logo=arduino&logoColor=white)
 ![Display](https://img.shields.io/badge/display-SSD1306%20128x64-informational)
@@ -213,9 +212,6 @@ oled-lyrics-sync/
 │   ├── diagram.json         # circuit for the Wokwi simulator
 │   └── libraries.txt
 ├── docs/images/             # circuit diagram and OLED previews
-├── .github/workflows/
-│   ├── compile.yml          # CI: compiles both sketches on every push
-│   └── release.yml          # builds firmware + zip on every v* tag
 ├── CHANGELOG.md
 ├── LICENSE
 └── README.md
