@@ -12,7 +12,7 @@ It shows timed lyric lines on a 0.96" OLED, in sync with a song playing on your 
 
 <img src="docs/images/demo.gif" alt="OLED preview: Ready, countdown, then lyric lines" width="420">
 
-### [⬇️ Download oled-lyrics-sync.zip](https://github.com/ForhadHossain71/oled-lyrics-sync/releases/latest/download/oled-lyrics-sync.zip)
+### [⬇️ Download oled-lyrics-sync.zip](https://github.com/ForhadHossain71/oled-lyrics-sync/releases/download/v1.0.0/OledLyricsSync.zip)
 
 </div>
 
