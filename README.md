@@ -13,12 +13,17 @@ It shows timed lyric lines on a 0.96" OLED, in sync with a song playing on your 
 
 <img src="docs/images/demo.gif" alt="OLED preview: Ready, countdown, then lyric lines" width="420">
 
+### [⬇️ Download oled-lyrics-sync.zip](https://github.com/ForhadHossain71/oled-lyrics-sync/releases/latest/download/oled-lyrics-sync.zip)
+
+Source code + ready-to-flash firmware · [All releases](https://github.com/ForhadHossain71/oled-lyrics-sync/releases)
+
 </div>
 
 ---
 
 ## 📑 Contents
 
+- [Download](#-download)
 - [Features](#-features)
 - [Hardware](#-hardware)
 - [Circuit](#-circuit)
@@ -29,6 +34,17 @@ It shows timed lyric lines on a 0.96" OLED, in sync with a song playing on your 
 - [How it works](#-how-it-works)
 - [Project structure](#-project-structure)
 - [Troubleshooting](#️-troubleshooting)
+
+## ⬇️ Download
+
+**[oled-lyrics-sync.zip](https://github.com/ForhadHossain71/oled-lyrics-sync/releases/latest/download/oled-lyrics-sync.zip)**, from the [latest release](https://github.com/ForhadHossain71/oled-lyrics-sync/releases/latest).
+
+| Folder in the zip | What it is |
+|---|---|
+| `OledLyricsSync/` | Main Arduino sketch + `lyrics.h` |
+| `firmware/` | Precompiled `.hex` files for Arduino Uno |
+| `tools/TapTimer/` | Tool for recording lyric timestamps |
+| `wokwi/`, `docs/` | Simulation files, circuit diagram and previews |
 
 ## ✨ Features
 
@@ -87,7 +103,7 @@ arduino-cli upload  --fqbn arduino:avr:uno -p /dev/ttyUSB0 OledLyricsSync
 
 ### Option C: ready-made firmware from a release
 
-Download the zip from [**Releases**](https://github.com/ForhadHossain71/oled-lyrics-sync/releases/latest).
+Download [**oled-lyrics-sync.zip**](https://github.com/ForhadHossain71/oled-lyrics-sync/releases/latest/download/oled-lyrics-sync.zip) from the latest release.
 It contains the source code and precompiled `.hex` files in `firmware/`:
 
 ```bash
@@ -224,7 +240,7 @@ oled-lyrics-sync/
 
 ## 🙏 Credits
 
-- Built by **Forhad & Munem**
+- Built by **Forhad**
 - Inspired by *Day 6: Lyrics Display in OLED* from [mi-robo/Mi-Robo-Projects](https://github.com/mi-robo/Mi-Robo-Projects)
 - Uses the [Adafruit SSD1306](https://github.com/adafruit/Adafruit_SSD1306) and [Adafruit GFX](https://github.com/adafruit/Adafruit-GFX-Library) libraries
 

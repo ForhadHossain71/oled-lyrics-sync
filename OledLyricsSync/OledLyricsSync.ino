@@ -8,7 +8,7 @@
  * Wiring   : GND -> GND, VCC -> 5V, SCL -> A5, SDA -> A4
  * Libraries: Adafruit SSD1306, Adafruit GFX Library
  *
- * Authors  : Forhad & Munem
+ * Author   : Forhad
  * License  : MIT (see LICENSE)
  */
 

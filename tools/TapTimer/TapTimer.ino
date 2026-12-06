@@ -11,7 +11,7 @@
  * Every Enter prints a ready-to-paste line for lyrics.h, for example:
  *   {  4770, 2, "Lyric line 02" },
  *
- * Author : Forhad & Munem
+ * Author : Forhad
  * License: MIT
  */
 
